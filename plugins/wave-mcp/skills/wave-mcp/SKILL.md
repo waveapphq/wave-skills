@@ -114,7 +114,7 @@ The format is strict on purpose, so these are caught before anything persists: a
 | `list_variables` / `update_variables` scope | `system`, `global` (global aliases the shared store) |
 | `get_run_report` format | `json` (structured, default), `html` (rendered document for a person) |
 | per-block status in run reports | `passed`, `failed`, `warning`, `pending` |
-| file references in block settings | `testdata://<path>` (the test's own data files, read-only to blocks), `artifact://<path>` (the run's outputs), or a plain path (absolute or relative) where the block runs; inside a Remote Execution body WAVE reads either scheme and sends the file along for the Python Script File, the Netcat payload File and the SQL File and Load table Table; every other remotable block fails at run time on either scheme, so give it a path on the remote host |
+| file references in block settings | `testdata://<path>` (the test's own data files, read-only to blocks), `artifact://<path>` (the run's outputs), or a plain path (absolute or relative) where the block runs; inside a Remote Execution body WAVE reads either scheme and sends the file along for the Python Script File, the Netcat payload File, the SQL File and Load table Table, and the HTTP File body and multipart file parts; every other remotable block fails at run time on either scheme, so give it a path on the remote host |
 | `write_testdata` content | exactly one of `content` (UTF-8 text) or `content_base64` (base64 of the bytes) |
 | test data `path` / `new_path` | relative to the test's folder, `/`-separated, no leading slash, no `..` |
 | `sql-client` `operation` | `run_sql`, `call_procedure`, `load_table`; `database_type` is `postgresql`, `mysql`, `oracle`, `mssql` or `sqlite` |
