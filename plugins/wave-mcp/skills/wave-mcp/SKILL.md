@@ -71,6 +71,8 @@ The four write tools answer `{written | created | renamed | deleted: bool, findi
 
 `start_execution(entity_type, ref, environment, profile?, variables?)`, then poll `get_execution` until the status is terminal. Runs are real, tracked, attributed executions; a test run may also mirror live on the workbench for watchers (the `mirrored` flag in the response - nothing for you to manage; suite and regression runs are never mirrored).
 
+Every WAVE has an Environment named `Local`.
+
 `variables` sets per-run values for that one run without touching the stored test. Pass either `{name: value}` or `{name: {type, value}}`; each name must already be declared by the test, and the declaration's type and secret flag are preserved. `{name: null}` sets null for that run. A map is the typed form only when its `type` is the declared type; any other map is the value, so a `map` variable takes a bare map as its value.
 
 Poll once immediately (a smoke test finishes in well under a second), then back off to a few-second cadence. There is no wait-for-terminal option. Execution rows report `duration` in whole seconds (0 means sub-second, not "did nothing") and attribute runs as `triggered_by: mcp:<client-name>`.
@@ -99,7 +101,7 @@ These are verified current behaviors, not theory:
 - **A choice-list or true / false setting left out is written with its default when the Block is made.** A readback lists it like any setting the Block holds; a Function step's choice-list and true / false inputs are written from the Function's defaults the same way.
 - **A null map value or list row reaches the Block as null.** Each Block's setting description says what it does with one: use it, skip it, or fail naming the setting and the entry.
 - **An enum Function input is declared by its value type, not as an array.** Give it `type` `string`, `integer` or `float`, list its allowed values in `enumValues` (each once, never an empty text), and add a `default` that is one of them; it is always `required: true`. A `required` input may carry a default too, but only a run of the Function on its own uses it: a Function Block always gives the value.
-- **A run is refused while another tracked run is active,** including another client's. Wait for the running execution to reach a terminal status and start yours again; there is no stop tool on this surface.
+- **A run is refused while another run is in progress,** running or paused: a tracked run, including another client's, or a person's run in the workbench. The error reads `Another run is in progress. Wait for it to end or stop it, then run again.` Wait for the running execution to reach a terminal status and start yours again; there is no stop tool on this surface.
 
 The format is strict on purpose, so these are caught before anything persists: an undefined variable inside a `{{ template }}` or an expression, a literal that contradicts its declared type (`null` fits every type), a capture target that is not a valid variable name, a capture of an output the block does not have (a Shell Script or Python script variable must first be listed in the block's `script_variables`), a key the format does not define (a typo'd `captur:`) or a key in the wrong place (a `label` beside an `if:` instead of inside it), a template where the value is a number, a block setting written `null` (except a data field or a secret left for a person to fill in), and a profile field the bound profile does not have.
 
