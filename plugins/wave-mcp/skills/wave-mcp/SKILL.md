@@ -48,7 +48,7 @@ Tests are authored ONLY through recipes: one YAML document of intent (blocks, se
 - `expressible: false` with an `inexpressible` list means hand-built wiring or a stored setting the format cannot express; amendment is refused (`TARGET_NOT_RECIPE_EXPRESSIBLE`) and that test is edited in the workbench by a person.
 - The amend response is only a version bump; confirm the structure with `get_test` (block inventory) or `get_test_recipe`.
 - A readback carries `test.version`, and amendment is refused (`STALE_RECIPE_VERSION`) when the test has moved on since you read it. Keep that line intact, and on refusal read the test back again rather than re-sending. Amend once per readback.
-- `SESSION_HELD` means the workbench session cannot be borrowed: a person has unsaved work there, a run is in flight, or another client holds it. Every authoring write, fast or watched, refuses and writes nothing. Ask the person to save or discard their changes (or let the run end), then retry; do not retry in a loop.
+- `SESSION_HELD` means the workbench session cannot be borrowed. Every authoring write, fast or watched, refuses and writes nothing; the finding's `problem` says which of three kinds it is. `Another run is in progress`: a run is running or paused in the workbench. Wait for it to end or ask the person to stop it, then retry. `The workbench session is already held`: a person has unsaved work there, or another client holds it. Ask the person to save or discard their changes, then retry. `This session already holds the workbench session for a run or another watched build or change` (watched writes only): your own run, build or change still holds it. Wait until that run, build or change ends, then retry. Do not retry in a loop.
 - A watched build or change that answers `released` with `built` or `amended` false was interrupted: the session was taken (`taken_over`, `force_taken`) or freed (`slot_lost`) mid-way, nothing was saved, and what was shown stays in the workbench as unsaved work. Tell the person; do not run it again over their work.
 - A watched change answers `STALE_RECIPE_VERSION` and saves nothing when the person saves or edits the test while it plays, a rename included: read the recipe back and retry.
 - The mask `********` given for a secret keeps the value the test stores; it never sets one, and with nothing stored the recipe is refused (`MASKED_SECRET_VALUE`).
@@ -69,7 +69,7 @@ The four write tools answer `{written | created | renamed | deleted: bool, findi
 
 ## Running
 
-`start_execution(entity_type, ref, environment, profile?, variables?)`, then poll `get_execution` until the status is terminal. Runs are real, tracked, attributed executions; a test run may also mirror live on the workbench for watchers (the `mirrored` flag in the response - nothing for you to manage; suite and regression runs are never mirrored).
+`start_execution(entity_type, ref, environment, profile?, variables?)`, then poll `get_execution` until the status is terminal. Runs are real, tracked, attributed executions; a test run may also mirror live on the workbench for watchers (the `mirrored` flag in the response - nothing for you to manage; suite and regression runs are never mirrored, and neither is a run you start while your own watched build or change plays: both go on, and `mirrored` is false).
 
 Every WAVE has an Environment named `Local`.
 
